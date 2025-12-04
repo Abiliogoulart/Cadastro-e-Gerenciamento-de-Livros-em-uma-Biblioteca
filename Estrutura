@@ -2,74 +2,56 @@
 #include <stdlib.h>
 #include <string.h>
 
-// Definição do limite de capacidade do acervo (Regra de Negócios 1)
 #define MAX_LIVROS 50
 
-// 1. Definição da Estrutura de Dados Heterogênea (TAD)
-
-// Estrutura para um único Livro
 typedef struct {
-    int id_livro;          // Chave primária: Identificador único (int)
-    char titulo[100];      // Título do livro (string)
-    char autor[100];       // Nome do autor (string)
-    int ano_publicacao;    // Ano de publicação (int)
-    float preco;           // Preço de referência (float)
+    int id_livro;      
+    char titulo[100];   
+    char autor[100];    
+    int ano_publicacao;    
+    float preco;           
 } Livro;
 
-// Estrutura principal do Acervo (Vetor Estático de Registros)
 typedef struct {
-    Livro acervo[MAX_LIVROS]; // Vetor estático de Livros
-    int total_livros;         // Variável complementar: total de livros no acervo
+    Livro acervo[MAX_LIVROS]; 
+    int total_livros;        
 } Acervo;
 
-// 2. Funções Essenciais
-
-// Inicializa o acervo
 void inicializar_acervo(Acervo *a) {
     a->total_livros = 0;
 }
 
-// Gera o próximo ID sequencial
-// (Mantém a ordenação crescente por ID, que é a Regra de Negócios 2 simplificada)
 int gerar_novo_id(Acervo *a) {
     if (a->total_livros == 0) {
         return 1;
     }
-    // O ID do novo livro será o ID do último livro + 1
     return a->acervo[a->total_livros - 1].id_livro + 1;
 }
 
-// Busca a posição de um livro pelo ID (Retorna a posição ou -1)
 int buscar_livro(Acervo *a, int id_busca) {
     for (int i = 0; i < a->total_livros; i++) {
         if (a->acervo[i].id_livro == id_busca) {
-            return i; // Encontrado na posição i
+            return i; 
         }
     }
-    return -1; // Não encontrado
+    return -1; 
 }
 
-// Função de Inserção (CRUD - CREATE)
 int inserir_livro(Acervo *a, Livro novo_livro) {
-    // REGRA DE NEGÓCIOS 1: Limite de Capacidade
     if (a->total_livros >= MAX_LIVROS) {
-        // Mensagem para o Usuário
         printf("\nERRO: Acervo lotado! Capacidade máxima de %d livros atingida.\n", MAX_LIVROS);
-        return 0; // Inserção falhou
+        return 0;
     }
 
-    // REGRA DE NEGÓCIOS 2: Chave Única/Ordenação (ID gerado automaticamente)
     novo_livro.id_livro = gerar_novo_id(a);
     
-    // Insere no final (mantém a ordenação por ID crescente)
     a->acervo[a->total_livros] = novo_livro;
     a->total_livros++;
 
     printf("Sucesso: Livro '%s' (ID %d) inserido no acervo.\n", novo_livro.titulo, novo_livro.id_livro);
-    return 1; // Inserção bem-sucedida
+    return 1; 
 }
 
-// Função de Listagem (CRUD - READ)
 void listar_acervo(Acervo *a) {
     if (a->total_livros == 0) {
         printf("\nO acervo está vazio. Nenhum livro cadastrado.\n");
@@ -87,16 +69,14 @@ void listar_acervo(Acervo *a) {
     printf("--------------------------------------------------------------------------------\n");
 }
 
-// Função de Remoção (CRUD - DELETE)
 int remover_livro(Acervo *a, int id_busca) {
     int pos = buscar_livro(a, id_busca);
 
     if (pos == -1) {
         printf("ERRO: Livro com ID %d não encontrado para remoção.\n", id_busca);
-        return 0; // Remoção falhou
+        return 0;
     }
 
-    // Desloca os elementos para cobrir o espaço removido
     for (int i = pos; i < a->total_livros - 1; i++) {
         a->acervo[i] = a->acervo[i + 1];
     }
@@ -104,44 +84,36 @@ int remover_livro(Acervo *a, int id_busca) {
     a->total_livros--;
     printf("Sucesso: Livro com ID %d removido do acervo.\n", id_busca);
 
-    // Mensagem para o Usuário (Exclusão Total)
     if (a->total_livros == 0) {
         printf("AVISO: Todos os livros foram removidos. O acervo está vazio.\n");
     }
     
-    return 1; // Remoção bem-sucedida
+    return 1; 
 }
 
-// Função de Alteração (CRUD - UPDATE)
-// Simplificada para alterar apenas o preço
 int alterar_livro(Acervo *a, int id_busca, float novo_preco) {
     int pos = buscar_livro(a, id_busca);
 
     if (pos == -1) {
         printf("ERRO: Livro com ID %d não encontrado para alteração.\n", id_busca);
-        return 0; // Alteração falhou
+        return 0; 
     }
 
-    // Acessa o registro na posição 'pos' e altera o campo 'preco'
     a->acervo[pos].preco = novo_preco;
     printf("Sucesso: Preço do livro '%s' (ID %d) alterado para R$%.2f.\n", a->acervo[pos].titulo, id_busca, novo_preco);
-    return 1; // Alteração bem-sucedida
+    return 1;
 }
 
-// 3. Funções de I/O e Menu
-
-// Função para obter dados do novo livro
 void obter_dados_livro(Livro *l) {
     printf("--------------------------------------\n");
     printf("Novo Livro\n");
     
-    // Limpa o buffer de entrada antes de ler strings
     int c;
     while ((c = getchar()) != '\n' && c != EOF); 
 
     printf("Título: ");
     fgets(l->titulo, 100, stdin);
-    l->titulo[strcspn(l->titulo, "\n")] = 0; // Remove a nova linha (fgets)
+    l->titulo[strcspn(l->titulo, "\n")] = 0; 
 
     printf("Autor: ");
     fgets(l->autor, 100, stdin);
@@ -168,8 +140,6 @@ void exibir_menu() {
     printf("Escolha uma opção: ");
 }
 
-// 4. Função Principal (Main)
-
 int main() {
     Acervo meu_acervo;
     inicializar_acervo(&meu_acervo);
@@ -181,13 +151,11 @@ int main() {
 
     do {
         exibir_menu();
-        // Leitura da opção
         if (scanf("%d", &opcao) != 1) {
             printf("ERRO: Entrada inválida. Tente novamente.\n");
-            // Limpa o buffer de entrada em caso de erro
             int c;
             while ((c = getchar()) != '\n' && c != EOF);
-            opcao = -1; // Força nova iteração
+            opcao = -1; 
             continue;
         }
 
